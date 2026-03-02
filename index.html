@@ -1,0 +1,645 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> مصروفاتي - مدير المصروفات</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        :root { --primary: #1a1a2e; --secondary: #16213e; --green: #00d9a5; --red: #ff6b6b; --orange: #ffa502; --blue: #4facfe; --purple: #a855f7; --gold: #fbbf24; --text: #fff; --text2: #a0a0a0; --border: #2d3748; }
+        body { background: var(--primary); min-height: 100vh; color: var(--text); padding: 16px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 24px; }
+        .logo { width: 56px; height: 56px; background: linear-gradient(135deg, var(--blue), var(--green)); border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 26px; margin-bottom: 12px; }
+        h1 { font-size: 1.8rem; background: linear-gradient(135deg, var(--text), var(--green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        header p { color: var(--text2); font-size: 0.85rem; margin-top: 6px; }
+        .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
+        .card { background: var(--secondary); border-radius: 14px; padding: 14px 10px; text-align: center; position: relative; overflow: hidden; }
+        .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+        .card.income::before { background: var(--green); }
+        .card.expense::before { background: var(--red); }
+        .card.fixed::before { background: var(--purple); }
+        .card.zakat::before { background: var(--gold); }
+        .card.balance::before { background: var(--blue); }
+        .card .icon { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 8px; }
+        .card.income .icon { background: rgba(0,217,165,0.15); }
+        .card.expense .icon { background: rgba(255,107,107,0.15); }
+        .card.fixed .icon { background: rgba(168,85,247,0.15); }
+        .card.zakat .icon { background: rgba(251,191,36,0.15); }
+        .card.balance .icon { background: rgba(79,172,254,0.15); }
+        .card label { display: block; color: var(--text2); font-size: 0.65rem; margin-bottom: 4px; }
+        .card .amt { font-size: 1rem; font-weight: 700; }
+        .card.income .amt { color: var(--green); }
+        .card.expense .amt { color: var(--red); }
+        .card.fixed .amt { color: var(--purple); }
+        .card.zakat .amt { color: var(--gold); }
+        .card.balance .amt { color: var(--blue); }
+        .section { background: var(--secondary); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+        .section h2 { font-size: 1.1rem; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+        .sh { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+        .sh h2 { margin-bottom: 0; }
+        .add-btn { padding: 8px 16px; border: 2px solid var(--purple); border-radius: 8px; background: rgba(168,85,247,0.1); color: var(--purple); font-size: 0.85rem; font-weight: 600; cursor: pointer; font-family: Cairo; }
+        .add-btn.zakat { border-color: var(--gold); color: var(--gold); background: rgba(251,191,36,0.1); }
+        .item { display: flex; align-items: center; justify-content: space-between; padding: 14px; background: var(--primary); border-radius: 10px; margin-bottom: 10px; }
+        .item:last-child { margin-bottom: 0; }
+        .item-l { display: flex; align-items: center; gap: 12px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot.purple { background: var(--purple); }
+        .dot.gold { background: var(--gold); }
+        .item-name { font-weight: 600; font-size: 0.95rem; }
+        .item-period { color: var(--text2); font-size: 0.75rem; }
+        .item-amt { font-weight: 700; font-size: 0.95rem; }
+        .item-amt.purple { color: var(--purple); }
+        .item-amt.gold { color: var(--gold); }
+        .item-act { display: flex; gap: 8px; }
+        .act-btn { width: 32px; height: 32px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }
+        .edit-btn { background: rgba(79,172,254,0.15); color: var(--blue); }
+        .del-btn { background: rgba(255,107,107,0.15); color: var(--red); }
+        .types { display: flex; gap: 8px; margin-bottom: 16px; }
+        .type-btn { flex: 1; padding: 12px 8px; border: 2px solid var(--border); border-radius: 10px; background: transparent; color: var(--text2); font-size: 0.85rem; font-weight: 600; cursor: pointer; font-family: Cairo; }
+        .type-btn.active { border-color: transparent; color: var(--text); }
+        .type-btn.income.active { background: rgba(0,217,165,0.2); border-color: var(--green); }
+        .type-btn.expense.active { background: rgba(255,107,107,0.2); border-color: var(--red); }
+        .type-btn.obligation.active { background: rgba(255,165,2,0.2); border-color: var(--orange); }
+        .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+        .f-grp { display: flex; flex-direction: column; gap: 6px; }
+        .f-grp label { color: var(--text2); font-size: 0.8rem; }
+        .f-grp input, .f-grp select { padding: 12px 14px; border: 2px solid var(--border); border-radius: 10px; background: var(--primary); color: var(--text); font-size: 0.95rem; }
+        .sub-btn { width: 100%; padding: 14px; border: none; border-radius: 10px; background: linear-gradient(135deg, var(--blue), var(--green)); color: var(--text); font-size: 1rem; font-weight: 700; cursor: pointer; font-family: Cairo; margin-top: 4px; }
+        .f-tabs { display: flex; gap: 6px; background: var(--primary); padding: 5px; border-radius: 8px; overflow-x: auto; }
+        .f-tab { padding: 8px 14px; border: none; border-radius: 6px; background: transparent; color: var(--text2); font-size: 0.8rem; font-weight: 600; cursor: pointer; font-family: Cairo; white-space: nowrap; }
+        .f-tab.active { background: var(--blue); color: var(--text); }
+        .t-list { display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto; }
+        .t-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: var(--primary); border-radius: 10px; }
+        .t-l { display: flex; align-items: center; gap: 12px; }
+        .t-type { width: 10px; height: 10px; border-radius: 50%; }
+        .t-type.income { background: var(--green); }
+        .t-type.expense { background: var(--red); }
+        .t-type.obligation { background: var(--orange); }
+        .t-info { display: flex; flex-direction: column; gap: 2px; }
+        .t-desc { font-weight: 600; font-size: 0.9rem; }
+        .t-date { color: var(--text2); font-size: 0.75rem; }
+        .t-r { display: flex; align-items: center; gap: 12px; }
+        .t-amt { font-weight: 700; font-size: 0.95rem; }
+        .t-amt.income { color: var(--green); }
+        .t-amt.expense { color: var(--red); }
+        .t-amt.obligation { color: var(--orange); }
+        .t-del { width: 30px; height: 30px; border: none; border-radius: 6px; background: rgba(255,107,107,0.1); color: var(--red); cursor: pointer; font-size: 14px; }
+        .del-all { display: flex; justify-content: flex-end; margin-top: 12px; }
+        .del-all-btn { padding: 8px 16px; border: 2px solid var(--red); border-radius: 8px; background: rgba(255,107,107,0.1); color: var(--red); font-size: 0.8rem; font-weight: 600; cursor: pointer; font-family: Cairo; }
+        .empty { text-align: center; padding: 40px 20px; color: var(--text2); }
+        .empty .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+        .modal.active { display: flex; }
+        .modal-in { background: var(--secondary); border-radius: 16px; padding: 24px; width: 100%; max-width: 400px; }
+        .modal-in h3 { font-size: 1.2rem; margin-bottom: 20px; color: var(--purple); }
+        .modal-in.zakat h3 { color: var(--gold); }
+        .modal-in .f-grp { margin-bottom: 16px; }
+        .m-btns { display: flex; gap: 12px; }
+        .m-btns button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; font-family: Cairo; }
+        .save-btn { background: var(--purple); color: white; }
+        .save-btn.zakat { background: var(--gold); color: #1a1a2e; }
+        .cancel-btn { background: var(--border); color: var(--text); }
+        footer { text-align: center; padding: 24px; color: var(--text2); font-size: 0.8rem; }
+        @media (max-width: 768px) { .cards { grid-template-columns: repeat(3, 1fr); } .card.zakat { grid-column: span 3; max-width: 200px; margin: 0 auto; } }
+        @media (max-width: 480px) { .cards { grid-template-columns: repeat(2, 1fr); } .card.zakat { grid-column: span 2; max-width: none; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header><div class="logo">💰</div><h1> مصروفاتي</h1><p>تتبع مصروفاتك بسهولة</p></header>
+        
+        <!-- Summary Cards -->
+        <div class="cards">
+            <div class="card income"><div class="icon">📥</div><label> القبض</label><div class="amt" id="total-income">0</div></div>
+            <div class="card expense"><div class="icon">📤</div><label>المصروفات</label><div class="amt" id="total-expense">0</div></div>
+            <div class="card fixed"><div class="icon">🔄</div><label>الثابتة</label><div class="amt" id="total-fixed">0</div></div>
+            <div class="card zat"><div class="icon">🕌</div><label>الزكاة <span id="zat-percent">(2.5%)</span></label><div class="amt" id="total-zakat">0</div></div>
+            <div class="card balance"><div class="icon">💵</div><label>الرصيد</label><div class="amt" id="total-balance">0</div></div>
+        </div>
+
+        <!-- Fixed Expenses Section -->
+        <div class="section">
+            <div class="sh">
+                <h2>📋 المصروفات الثابتة</h2>
+                <button class="add-btn" onclick="openFixedModal()">+ إضافة ثابت</button>
+            </div>
+            <div id="fixed-list">
+                <div class="empty"><div class="icon">📭</div><p>لا توجد مصروفات ثابتة</p></div>
+            </div>
+        </div>
+
+        <!-- Zakat Section -->
+        <div class="section">
+            <div class="sh">
+                <h2>🕌 الزكاة</h2>
+                <button class="add-btn zat" onclick="openZakatModal()">+ إضافة زكاة</button>
+            </div>
+            <div id="zakat-list">
+                <div class="empty"><div class="icon">🕌</div><p>لا توجد زكاة</p></div>
+            </div>
+        </div>
+
+        <!-- Transaction Form -->
+        <div class="section">
+            <h2>💳 إضافة معاملة</h2>
+            <div class="types">
+                <button class="type-btn income active" data-type="income" onclick="setType('income')">📥 القبض</button>
+                <button class="type-btn expense" data-type="expense" onclick="setType('expense')">📤 مصروف</button>
+                <button class="type-btn obligation" data-type="obligation" onclick="setType('obligation')">⚠️ التزام</button>
+            </div>
+            <div class="f-row">
+                <div class="f-grp">
+                    <label>المبلغ</label>
+                    <input type="number" id="amount" placeholder="أدخل المبلغ">
+                </div>
+                <div class="f-grp">
+                    <label>التاريخ</label>
+                    <input type="date" id="date">
+                </div>
+            </div>
+            <div class="f-grp">
+                <label>الوصف</label>
+                <input type="text" id="description" placeholder="أدخل الوصف">
+            </div>
+            <button class="sub-btn" onclick="addTransaction()">إضافة معاملة</button>
+        </div>
+
+        <!-- Transaction List -->
+        <div class="section">
+            <div class="sh">
+                <h2>📊 سجل المعاملات</h2>
+            </div>
+            <div class="f-tabs">
+                <button class="f-tab active" onclick="filterTransactions('all')">الكل</button>
+                <button class="f-tab" onclick="filterTransactions('income')">قبض</button>
+                <button class="f-tab" onclick="filterTransactions('expense')">مصروف</button>
+                <button class="f-tab" onclick="filterTransactions('obligation')">التزام</button>
+            </div>
+            <div class="t-list" id="transaction-list">
+                <div class="empty"><div class="icon">📭</div><p>لا توجد معاملات</p></div>
+            </div>
+            <div class="del-all">
+                <button class="del-all-btn" onclick="clearAllTransactions()">مسح الكل</button>
+            </div>
+        </div>
+
+        <footer>
+            <p>صُنع بـ ❤️ | مصروفاتي</p>
+            <button onclick="openZakatSettings()" style="background:none;border:none;color:var(--gold);cursor:pointer;font-family:Cairo;font-size:0.75rem;margin-top:8px;">تغيير نسبة الزكاة</button>
+        </footer>
+    </div>
+
+    <!-- Fixed Expense Modal -->
+    <div class="modal" id="fixed-modal">
+        <div class="modal-in">
+            <h3>إضافة مصروف ثابت</h3>
+            <div class="f-grp">
+                <label>الاسم</label>
+                <input type="text" id="fixed-name" placeholder="مثل: إيجار، كهرباء">
+            </div>
+            <div class="f-grp">
+                <label>المبلغ الشهري</label>
+                <input type="number" id="fixed-amount" placeholder="أدخل المبلغ">
+            </div>
+            <div class="f-grp">
+                <label>ملاحظات</label>
+                <input type="text" id="fixed-notes" placeholder="اختياري">
+            </div>
+            <div class="m-btns">
+                <button class="save-btn" onclick="saveFixed()">حفظ</button>
+                <button class="cancel-btn" onclick="closeFixedModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Zakat Modal -->
+    <div class="modal" id="zakat-modal">
+        <div class="modal-in zat">
+            <h3>إضافة زكاة</h3>
+            <div class="f-grp">
+                <label>المبلغ</label>
+                <input type="number" id="zakat-amount" placeholder="أدخل المبلغ">
+            </div>
+            <div class="f-grp">
+                <label>السنة</label>
+                <input type="number" id="zakat-year" placeholder="السنة الهجرية">
+            </div>
+            <div class="f-grp">
+                <label>ملاحظات</label>
+                <input type="text" id="zakat-notes" placeholder="اختياري">
+            </div>
+            <div class="m-btns">
+                <button class="save-btn zat" onclick="saveZakat()">حفظ</button>
+                <button class="cancel-btn" onclick="closeZakatModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Zakat Settings Modal -->
+    <div class="modal" id="zakat-settings-modal">
+        <div class="modal-in zat">
+            <h3>إعدادات الزكاة</h3>
+            <div class="f-grp">
+                <label>نسبة الزكاة (%)</label>
+                <input type="number" id="zat-percent-input" value="2.5" step="0.1" min="0" max="100">
+            </div>
+            <p style="color:var(--text2);font-size:0.75rem;margin-bottom:16px;">الزكاة تحسب تلقائياً كنسبة من القبض</p>
+            <div class="m-btns">
+                <button class="save-btn zat" onclick="saveZakatSettings()">حفظ</button>
+                <button class="cancel-btn" onclick="closeZakatSettings()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+        let fixedExpenses = JSON.parse(localStorage.getItem('fixedExpenses')) || [];
+        let zakaat = JSON.parse(localStorage.getItem('zakaat')) || [];
+        let currentType = 'income';
+        let currentFilter = 'all';
+        let editingFixedId = null;
+        let editingZakatId = null;
+        let zatPercent = parseFloat(localStorage.getItem('zatPercent')) || 2.5;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('date').valueAsDate = new Date();
+            updateUI();
+        });
+
+        // Save to LocalStorage
+        function saveData() {
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            localStorage.setItem('fixedExpenses', JSON.stringify(fixedExpenses));
+            localStorage.setItem('zakaat', JSON.stringify(zakaat));
+            updateUI();
+        }
+
+        // Update UI
+        function updateUI() {
+            updateTotals();
+            renderFixedExpenses();
+            renderZakat();
+            renderTransactions();
+        }
+
+        // Calculate and update totals
+        function updateTotals() {
+            const income = transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+            const expense = transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+            const obligation = transactions.filter(t => t.type === 'obligation').reduce((sum, t) => sum + t.amount, 0);
+            const fixed = fixedExpenses.reduce((sum, f) => sum + f.amount, 0);
+            
+            // Calculate Zakat as percentage of income (default 2.5%)
+            const calculatedZakat = (income * zatPercent) / 100;
+            
+            // Use manual Zakat if entered, otherwise use calculated
+            const manualZakat = zakaat.reduce((sum, z) => sum + z.amount, 0);
+            const zat = manualZakat > 0 ? manualZakat : calculatedZakat;
+            
+            // Update percentage label
+            document.getElementById('zat-percent').textContent = '(' + zatPercent + '%)';
+            
+            const balance = income - expense - fixed - calculatedZakat;
+
+            document.getElementById('total-income').textContent = formatNumber(income);
+            document.getElementById('total-expense').textContent = formatNumber(expense);
+            document.getElementById('total-fixed').textContent = formatNumber(fixed);
+            document.getElementById('total-zakat').textContent = formatNumber(calculatedZakat) + ' (' + zatPercent + '%)';
+            document.getElementById('total-balance').textContent = formatNumber(balance);
+        }
+
+        // Format number with Arabic numerals
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        // Set transaction type
+        function setType(type) {
+            currentType = type;
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.type === type) btn.classList.add('active');
+            });
+        }
+
+        // Add transaction
+        function addTransaction() {
+            const amount = parseFloat(document.getElementById('amount').value);
+            const date = document.getElementById('date').value;
+            const description = document.getElementById('description').value || getDefaultDescription(currentType);
+
+            if (!amount || !date) {
+                alert('الرجاء إدخال المبلغ والتاريخ');
+                return;
+            }
+
+            const transaction = {
+                id: Date.now(),
+                type: currentType,
+                amount: amount,
+                date: date,
+                description: description,
+                createdAt: new Date().toISOString()
+            };
+
+            transactions.push(transaction);
+            saveData();
+            
+            // Clear form
+            document.getElementById('amount').value = '';
+            document.getElementById('description').value = '';
+        }
+
+        function getDefaultDescription(type) {
+            const defaults = {
+                income: 'دخل',
+                expense: 'مصروف',
+                obligation: 'التزام'
+            };
+            return defaults[type] || 'معاملة';
+        }
+
+        // Filter transactions
+        function filterTransactions(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.f-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.textContent.includes(filter === 'all' ? 'الكل' : filter) || 
+                    (filter === 'income' && tab.textContent.includes('قبض')) ||
+                    (filter === 'expense' && tab.textContent.includes('مصروف')) ||
+                    (filter === 'obligation' && tab.textContent.includes('التزام'))) {
+                    tab.classList.add('active');
+                }
+            });
+            renderTransactions();
+        }
+
+        // Render transactions
+        function renderTransactions() {
+            const list = document.getElementById('transaction-list');
+            let filtered = currentFilter === 'all' ? transactions : transactions.filter(t => t.type === currentFilter);
+            
+            // Sort by date descending
+            filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="empty"><div class="icon">📭</div><p>لا توجد معاملات</p></div>';
+                return;
+            }
+
+            list.innerHTML = filtered.map(t => `
+                <div class="t-item">
+                    <div class="t-l">
+                        <div class="t-type ${t.type}"></div>
+                        <div class="t-info">
+                            <div class="t-desc">${t.description}</div>
+                            <div class="t-date">${formatDate(t.date)}</div>
+                        </div>
+                    </div>
+                    <div class="t-r">
+                        <div class="t-amt ${t.type}">${t.type === 'income' ? '+' : '-'}${formatNumber(t.amount)}</div>
+                        <button class="t-del" onclick="deleteTransaction(${t.id})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Delete transaction
+        function deleteTransaction(id) {
+            if (confirm('هل أنت متأكد من حذف هذه المعاملة؟')) {
+                transactions = transactions.filter(t => t.id !== id);
+                saveData();
+            }
+        }
+
+        // Clear all transactions
+        function clearAllTransactions() {
+            if (confirm('هل أنت متأكد من مسح كل المعاملات؟')) {
+                transactions = [];
+                saveData();
+            }
+        }
+
+        // Format date
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('ar-SA', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        // Fixed Expenses Modal
+        function openFixedModal(id = null) {
+            editingFixedId = id;
+            const modal = document.getElementById('fixed-modal');
+            if (id) {
+                const item = fixedExpenses.find(f => f.id === id);
+                if (item) {
+                    document.getElementById('fixed-name').value = item.name;
+                    document.getElementById('fixed-amount').value = item.amount;
+                    document.getElementById('fixed-notes').value = item.notes || '';
+                }
+            } else {
+                document.getElementById('fixed-name').value = '';
+                document.getElementById('fixed-amount').value = '';
+                document.getElementById('fixed-notes').value = '';
+            }
+            modal.classList.add('active');
+        }
+
+        function closeFixedModal() {
+            document.getElementById('fixed-modal').classList.remove('active');
+            editingFixedId = null;
+        }
+
+        function saveFixed() {
+            const name = document.getElementById('fixed-name').value;
+            const amount = parseFloat(document.getElementById('fixed-amount').value);
+            const notes = document.getElementById('fixed-notes').value;
+
+            if (!name || !amount) {
+                alert('الرجاء إدخال الاسم والمبلغ');
+                return;
+            }
+
+            if (editingFixedId) {
+                const index = fixedExpenses.findIndex(f => f.id === editingFixedId);
+                if (index !== -1) {
+                    fixedExpenses[index] = { ...fixedExpenses[index], name, amount, notes };
+                }
+            } else {
+                fixedExpenses.push({
+                    id: Date.now(),
+                    name,
+                    amount,
+                    notes,
+                    createdAt: new Date().toISOString()
+                });
+            }
+
+            saveData();
+            closeFixedModal();
+        }
+
+        function renderFixedExpenses() {
+            const list = document.getElementById('fixed-list');
+            if (fixedExpenses.length === 0) {
+                list.innerHTML = '<div class="empty"><div class="icon">📭</div><p>لا توجد مصروفات ثابتة</p></div>';
+                return;
+            }
+
+            list.innerHTML = fixedExpenses.map(f => `
+                <div class="item">
+                    <div class="item-l">
+                        <div class="dot purple"></div>
+                        <div>
+                            <div class="item-name">${f.name}</div>
+                            <div class="item-period">شهري</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div class="item-amt purple">${formatNumber(f.amount)}</div>
+                        <div class="item-act">
+                            <button class="act-btn edit-btn" onclick="openFixedModal(${f.id})">✏️</button>
+                            <button class="act-btn del-btn" onclick="deleteFixed(${f.id})">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteFixed(id) {
+            if (confirm('هل أنت متأكد من حذف هذا المصروف الثابت؟')) {
+                fixedExpenses = fixedExpenses.filter(f => f.id !== id);
+                saveData();
+            }
+        }
+
+        // Zakat Modal
+        function openZakatModal(id = null) {
+            editingZakatId = id;
+            const modal = document.getElementById('zakat-modal');
+            if (id) {
+                const item = zakaat.find(z => z.id === id);
+                if (item) {
+                    document.getElementById('zakat-amount').value = item.amount;
+                    document.getElementById('zakat-year').value = item.year || '';
+                    document.getElementById('zakat-notes').value = item.notes || '';
+                }
+            } else {
+                document.getElementById('zakat-amount').value = '';
+                document.getElementById('zakat-year').value = '';
+                document.getElementById('zakat-notes').value = '';
+            }
+            modal.classList.add('active');
+        }
+
+        function closeZakatModal() {
+            document.getElementById('zakat-modal').classList.remove('active');
+            editingZakatId = null;
+        }
+
+        function saveZakat() {
+            const amount = parseFloat(document.getElementById('zakat-amount').value);
+            const year = document.getElementById('zakat-year').value;
+            const notes = document.getElementById('zakat-notes').value;
+
+            if (!amount) {
+                alert('الرجاء إدخال المبلغ');
+                return;
+            }
+
+            if (editingZakatId) {
+                const index = zakaat.findIndex(z => z.id === editingZakatId);
+                if (index !== -1) {
+                    zakaat[index] = { ...zakaat[index], amount, year, notes };
+                }
+            } else {
+                zakaat.push({
+                    id: Date.now(),
+                    amount,
+                    year,
+                    notes,
+                    createdAt: new Date().toISOString()
+                });
+            }
+
+            saveData();
+            closeZakatModal();
+        }
+
+        function renderZakat() {
+            const list = document.getElementById('zakat-list');
+            if (zakaat.length === 0) {
+                list.innerHTML = '<div class="empty"><div class="icon">🕌</div><p>لا توجد زكاة</p></div>';
+                return;
+            }
+
+            list.innerHTML = zakaat.map(z => `
+                <div class="item">
+                    <div class="item-l">
+                        <div class="dot gold"></div>
+                        <div>
+                            <div class="item-name">زكاة ${z.year || ''}</div>
+                            <div class="item-period">${z.notes || ''}</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div class="item-amt gold">${formatNumber(z.amount)}</div>
+                        <div class="item-act">
+                            <button class="act-btn edit-btn" onclick="openZakatModal(${z.id})">✏️</button>
+                            <button class="act-btn del-btn" onclick="deleteZakat(${z.id})">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteZakat(id) {
+            if (confirm('هل أنت متأكد من حذف هذه الزكاة؟')) {
+                zakaat = zakaat.filter(z => z.id !== id);
+                saveData();
+            }
+        }
+
+        // Close modals when clicking outside
+        document.getElementById('fixed-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeFixedModal();
+        });
+
+        document.getElementById('zakat-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeZakatModal();
+        });
+
+        // Zakat Settings Modal
+        function openZakatSettings() {
+            document.getElementById('zat-percent-input').value = zatPercent;
+            document.getElementById('zakat-settings-modal').classList.add('active');
+        }
+
+        function closeZakatSettings() {
+            document.getElementById('zakat-settings-modal').classList.remove('active');
+        }
+
+        function saveZakatSettings() {
+            const newPercent = parseFloat(document.getElementById('zat-percent-input').value);
+            if (newPercent >= 0 && newPercent <= 100) {
+                zatPercent = newPercent;
+                localStorage.setItem('zatPercent', zatPercent);
+                updateTotals();
+                closeZakatSettings();
+            } else {
+                alert('الرجاء إدخال نسبة صحيحة (0-100)');
+            }
+        }
+
+        document.getElementById('zakat-settings-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeZakatSettings();
+        });
+    </script>
+</body>
+</html>
